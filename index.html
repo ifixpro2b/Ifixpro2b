@@ -99,6 +99,9 @@ function migrate(){const NL=String.fromCharCode(10);
   S.models.push(...N.models.filter(m=>m.c!=='tel'));
   if(S.hero.startsWith('Votre smartphone'))S.hero=N.hero;if(S.sub.startsWith('Écran cassé, batterie'))S.sub=N.sub;S.v=2}}
 migrate();
+(function(){const NL=String.fromCharCode(10);if(!lines(S.repT).some(a=>a[0]==='soudure'))S.repT+=NL+'soudure|Micro-soudure (carte mère)';
+ S.catT=lines(S.catT).map(a=>((a[1]||'').split(',').includes('soudure')?a:[a[0],a[1]+',soudure']).join('|')).join(NL);
+ S.models.forEach(m=>{m.p=m.p||{};if(!m.p.soudure)m.p.soudure=['','Selon diagnostic']})})();
 let Q={c:'tel',b:'',m:-1,r:''},isOwner=false;
 const catIds=c=>((lines(S.catT).find(a=>a[0]===(c||'tel'))||[,''])[1]||'').split(',').map(x=>x.trim());
 const reps=c=>{const ids=catIds(c);return lines(S.repT).map(a=>({id:a[0],l:a[1]||a[0]})).filter(r=>!c||ids.includes(r.id))};
@@ -109,7 +112,7 @@ function render(){
  if(mod&&rep){const p=(mod.p||{})[rep.id]||[],has=p[0]!==''&&p[0]!=null&&!isNaN(p[0]);
   res=`<div class="res"><div class="mu">${esc(mod.b)} ${esc(mod.n)} · ${esc(rep.l)}</div>
   <div style="margin:10px 0">${has?`<span class="mu">dès </span><span class="price">${esc(p[0])} €</span>`:'<span class="price" style="font-size:26px">Sur devis</span>'}</div>
-  <div>⏱ Durée estimée : <b>${esc(p[1]||'à confirmer')}</b></div>
+  <div>⏱ Durée estimée : <b>${esc(p[1]||'selon diagnostic')}</b></div>
   <p class="mu" style="font-size:14px">Tarif estimatif, confirmé après diagnostic gratuit. Pièces de qualité et garantie incluses.</p>
   <div class="row"><button class="btn" data-a="book" data-mode="Rendez-vous">Prendre rendez-vous</button><button class="btn o" data-a="book" data-mode="Demande de rappel">Être rappelé</button></div></div>`}
  $('#app').innerHTML=`
